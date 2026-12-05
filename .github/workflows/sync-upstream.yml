@@ -1,0 +1,30 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    # 每天 UTC 时间 0 点（北京时间早上 8 点）自动运行
+    - cron: '0 0 * * *'
+  # 允许你在 Actions 页面手动点击按钮触发
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 获取完整的历史记录以便合并
+          fetch-depth: 0
+
+      - name: Sync fork with upstream
+        uses: aormsby/fork-sync-with-upstream-action@v3.4.3
+        with:
+          # 使用 GitHub 自动提供的 token
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # 上游仓库（Jane Street 的仓库）
+          upstream_sync_repo: janestreet/agent_skills
+          # 上游分支（注意这里是 master）
+          upstream_sync_branch: master
+          # 你的目标分支（注意这里是 master）
+          target_sync_branch: master
